@@ -1,26 +1,26 @@
 {
   "total_count": 5509,
-  "last_updated": "2026-12-02T10:11:30.138721+00:00",
+  "last_updated": "2026-12-02T18:05:36.088052+00:00",
   "per_source": {
-    "moviemirror": {
-      "total": 871,
-      "movies": 832,
-      "series": 39
-    },
-    "teamgoat": {
-      "total": 534,
-      "movies": 485,
-      "series": 49
-    },
     "ddmlsub": {
       "total": 384,
       "movies": 313,
       "series": 71
     },
+    "moviemirror": {
+      "total": 871,
+      "movies": 832,
+      "series": 39
+    },
     "msone": {
       "total": 3720,
       "movies": 3356,
       "series": 364
+    },
+    "teamgoat": {
+      "total": 534,
+      "movies": 485,
+      "series": 49
     }
   },
   "filters": {
@@ -435,7 +435,6 @@
       "Maajith Nazar",
       "Mubarak TN",
       "Nibin Jincy",
-      "Prashobh Pc",
       "Praveen Adoor",
       "Rashid Ahammed",
       "Sajay Kupleri",
@@ -722,6 +721,7 @@
       "ജിനേഷ് വി.എസ്",
       "ജിമ്മി കെ ജെയിംസ്",
       "ജിയാസ് അസീസ്",
+      "ജിഷിൻ",
       "ജിഷ്ണു അജിത്ത്. വി",
       "ജിഷ്ണു പ്രസാദ്",
       "ജിഷ്ണുദാസ് ചെല്ലൂർ",

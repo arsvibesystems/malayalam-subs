@@ -35,7 +35,7 @@ import re
 import time
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 from urllib.request import Request, urlopen
 
 logging.basicConfig(
@@ -360,6 +360,159 @@ def _make_addon_slug(entry: Dict[str, Any]) -> str:
     return f"{site}_{base}"
 
 
+def _get_msone_scraper():
+    """Lazily instantiate MSoneScraper when needed."""
+    try:
+        from scrapers.msone import MSoneScraper
+        return MSoneScraper()
+    except Exception as exc:
+        logger.warning("Could not initialize MSoneScraper: %s", exc)
+        return None
+
+
+def resolve_msone_detail_via_scraper(
+    title: str,
+    year: Optional[int] = None,
+    scraper: Optional[Any] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Search malayalamsubtitles.org for a title and scrape its real detail page
+    so addon-sourced MSone entries get release_number, source_url, translator,
+    movie_language, and certificate.
+    """
+    if scraper is None:
+        scraper = _get_msone_scraper()
+    if scraper is None:
+        return None
+
+    eng_q = extract_english_title(title) or title.split("/")[0].strip()
+    if not eng_q:
+        return None
+
+    search_url = f"https://malayalamsubtitles.org/?s={quote_plus(eng_q)}"
+    try:
+        soup = scraper._fetch_page(search_url, max_retries=0)
+    except Exception as exc:
+        logger.warning("MSone search failed for %r: %s", title, exc)
+        return None
+
+    if not soup:
+        return None
+
+    skip_segments = (
+        "/category/",
+        "/genres/",
+        "/tag/",
+        "/certificates/",
+        "/release-type/",
+        "/releases/",
+        "/page/",
+        "/wp-content/",
+    )
+
+    candidates: List[Tuple[int, str]] = []
+    seen_urls = set()
+    yr_str = str(year) if year else ""
+    q_tokens = [t for t in eng_q.split() if len(t) > 1]
+
+    for a in soup.select("article a[href], h2 a[href], h3 a[href], .entry-title a[href]"):
+        href = (a.get("href") or "").strip()
+        if not href.startswith("https://malayalamsubtitles.org/") or "?s=" in href:
+            continue
+        if any(seg in href for seg in skip_segments):
+            continue
+        if href.rstrip("/") == "https://malayalamsubtitles.org":
+            continue
+        if href in seen_urls:
+            continue
+        seen_urls.add(href)
+
+        link_text = a.get_text(" ", strip=True).lower()
+        href_lower = href.lower()
+        score = 0
+        if yr_str and (yr_str in href_lower or yr_str in link_text):
+            score += 5
+        for tok in q_tokens:
+            if tok in href_lower or tok in link_text:
+                score += 2
+        if "/languages/" in href_lower:
+            score += 1
+        candidates.append((score, href))
+
+    if not candidates:
+        return None
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    best_url = candidates[0][1]
+
+    try:
+        return scraper.scrape_detail_page(best_url)
+    except Exception as exc:
+        logger.warning("MSone detail scrape failed for %s: %s", best_url, exc)
+        return None
+
+
+def _apply_msone_scraped_details(item: Dict[str, Any], scraped: Dict[str, Any]) -> None:
+    """Populate missing/fallback MSone fields on an item from scraped detail data."""
+    if scraped.get("source_url"):
+        item["source_url"] = scraped["source_url"]
+    if scraped.get("download_url"):
+        item["download_url"] = scraped["download_url"]
+    if scraped.get("release_number") is not None:
+        item["release_number"] = scraped["release_number"]
+    if scraped.get("translator"):
+        item["translator"] = scraped["translator"]
+    if scraped.get("certificate"):
+        item["certificate"] = scraped["certificate"]
+    if scraped.get("movie_language") and not item.get("movie_language"):
+        item["movie_language"] = scraped["movie_language"]
+    if scraped.get("imdb_url") and not item.get("imdb_url"):
+        item["imdb_url"] = scraped["imdb_url"]
+    if scraped.get("description") and not item.get("description"):
+        item["description"] = scraped["description"]
+    if scraped.get("thumbnail_url") and not item.get("thumbnail_url"):
+        item["thumbnail_url"] = scraped["thumbnail_url"]
+
+
+def resolve_incomplete_msone_items(db: List[Dict[str, Any]]) -> int:
+    """
+    Resolve existing MSone items in db that have a /?s= fallback URL or missing release_number.
+    Returns count of items updated.
+    """
+    targets = [
+        item for item in db
+        if item.get("source_site") == "msone"
+        and ("/?s=" in item.get("source_url", "") or item.get("release_number") is None)
+    ]
+    if not targets:
+        logger.info("No incomplete MSone items to resolve.")
+        return 0
+
+    scraper = _get_msone_scraper()
+    if scraper is None:
+        return 0
+
+    resolved = 0
+    for item in targets:
+        title = item.get("title", "")
+        year = item.get("year")
+        logger.info("Resolving MSone item: %s (%s)", title, item.get("slug"))
+        scraped = resolve_msone_detail_via_scraper(title, year=year, scraper=scraper)
+        if scraped and scraped.get("source_url"):
+            _apply_msone_scraped_details(item, scraped)
+            resolved += 1
+            logger.info(
+                "  -> Resolved %s: rn=%s, url=%s",
+                item.get("slug"),
+                item.get("release_number"),
+                item.get("source_url"),
+            )
+        else:
+            logger.warning("  -> Could not resolve %s", item.get("slug"))
+
+    return resolved
+
+
 def enrich_dataset(
     db: List[Dict[str, Any]],
     addon_entries: List[Dict[str, Any]],
@@ -412,6 +565,7 @@ def enrich_dataset(
             by_title_only.setdefault((site, eng), []).append(idx)
 
     new_items: List[Dict[str, Any]] = []
+    msone_scraper: Optional[Any] = None
 
     for entry in addon_entries:
         site = entry["source_site"]
@@ -520,6 +674,16 @@ def enrich_dataset(
                 "created_at": "",
                 "updated_at": "",
             }
+            if site == "msone" and "/?s=" in source_url:
+                if msone_scraper is None:
+                    msone_scraper = _get_msone_scraper()
+                scraped = resolve_msone_detail_via_scraper(
+                    entry["title"],
+                    year=entry["year"],
+                    scraper=msone_scraper,
+                )
+                if scraped:
+                    _apply_msone_scraped_details(new_item, scraped)
             new_items.append(new_item)
             stats["new_added"] += 1
 
@@ -581,7 +745,26 @@ def main():
         help="Optional subset of sites to enrich",
     )
     parser.add_argument("--no-add-new", action="store_true", help="Only enrich existing entries without adding new ones")
+    parser.add_argument("--resolve-msone", action="store_true", help="Resolve existing MSone entries with /?s= URLs or missing release_number")
     args = parser.parse_args()
+
+    if args.resolve_msone:
+        subtitles_path = os.path.join(DATA_DIR, "subtitles.json")
+        with open(subtitles_path, "r", encoding="utf-8") as f:
+            db = json.load(f)
+        resolved = resolve_incomplete_msone_items(db)
+        if resolved > 0:
+            with open(subtitles_path, "w", encoding="utf-8") as f:
+                json.dump(db, f, ensure_ascii=False, indent=2)
+            try:
+                from run_scraper import build_stats
+                stats_data = build_stats(db)
+                with open(os.path.join(DATA_DIR, "stats.json"), "w", encoding="utf-8") as f:
+                    json.dump(stats_data, f, ensure_ascii=False, indent=2)
+            except Exception as exc:
+                logger.warning("Could not rebuild stats.json: %s", exc)
+        logger.info("Resolved %d incomplete MSone entries.", resolved)
+        return
 
     max_pages = 250 if args.full else args.pages
     run_enrichment(max_pages=max_pages, add_new=not args.no_add_new, sites=args.sites)
