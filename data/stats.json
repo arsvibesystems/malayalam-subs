@@ -1,7 +1,12 @@
 {
   "total_count": 5517,
-  "last_updated": "2026-12-06T15:22:13.682272+00:00",
+  "last_updated": "2026-12-07T00:17:22.225809+00:00",
   "per_source": {
+    "ddmlsub": {
+      "total": 383,
+      "movies": 312,
+      "series": 71
+    },
     "msone": {
       "total": 3725,
       "movies": 3361,
@@ -16,11 +21,6 @@
       "total": 534,
       "movies": 485,
       "series": 49
-    },
-    "ddmlsub": {
-      "total": 383,
-      "movies": 312,
-      "series": 71
     }
   },
   "filters": {
