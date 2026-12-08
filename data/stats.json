@@ -1,26 +1,26 @@
 {
-  "total_count": 5520,
-  "last_updated": "2026-12-08T06:26:22.003701+00:00",
+  "total_count": 5521,
+  "last_updated": "2026-12-08T17:54:12.165927+00:00",
   "per_source": {
-    "msone": {
-      "total": 3727,
-      "movies": 3363,
-      "series": 364
-    },
-    "moviemirror": {
-      "total": 876,
-      "movies": 837,
-      "series": 39
+    "ddmlsub": {
+      "total": 383,
+      "movies": 312,
+      "series": 71
     },
     "teamgoat": {
       "total": 534,
       "movies": 485,
       "series": 49
     },
-    "ddmlsub": {
-      "total": 383,
-      "movies": 312,
-      "series": 71
+    "msone": {
+      "total": 3727,
+      "movies": 3363,
+      "series": 364
+    },
+    "moviemirror": {
+      "total": 877,
+      "movies": 838,
+      "series": 39
     }
   },
   "filters": {
@@ -377,6 +377,7 @@
       "ജാക്കി ചാൻ ഫെസ്റ്റ്",
       "ഡാർക്ക് കോമഡി",
       "ഡാർക്ക്‌ കോമഡി",
+      "ഡാർക്ക്‌-കോമഡി",
       "ഡോക്യുമെന്ററി",
       "ഡ്രാമ",
       "ത്രില്ലെർ",
