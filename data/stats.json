@@ -1,16 +1,11 @@
 {
-  "total_count": 5523,
-  "last_updated": "2026-12-09T20:07:00.714646+00:00",
+  "total_count": 5525,
+  "last_updated": "2026-12-10T12:24:08.364865+00:00",
   "per_source": {
     "msone": {
-      "total": 3728,
-      "movies": 3364,
+      "total": 3729,
+      "movies": 3365,
       "series": 364
-    },
-    "teamgoat": {
-      "total": 534,
-      "movies": 485,
-      "series": 49
     },
     "ddmlsub": {
       "total": 383,
@@ -18,9 +13,14 @@
       "series": 71
     },
     "moviemirror": {
-      "total": 878,
-      "movies": 839,
+      "total": 879,
+      "movies": 840,
       "series": 39
+    },
+    "teamgoat": {
+      "total": 534,
+      "movies": 485,
+      "series": 49
     }
   },
   "filters": {
