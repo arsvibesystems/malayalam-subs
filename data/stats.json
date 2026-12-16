@@ -1,26 +1,26 @@
 {
-  "total_count": 5532,
-  "last_updated": "2026-12-16T08:47:52.070463+00:00",
+  "total_count": 5533,
+  "last_updated": "2026-12-16T21:05:10.398022+00:00",
   "per_source": {
-    "moviemirror": {
-      "total": 883,
-      "movies": 844,
-      "series": 39
+    "teamgoat": {
+      "total": 535,
+      "movies": 486,
+      "series": 49
     },
     "ddmlsub": {
       "total": 383,
       "movies": 312,
       "series": 71
     },
+    "moviemirror": {
+      "total": 884,
+      "movies": 845,
+      "series": 39
+    },
     "msone": {
       "total": 3731,
       "movies": 3367,
       "series": 364
-    },
-    "teamgoat": {
-      "total": 535,
-      "movies": 486,
-      "series": 49
     }
   },
   "filters": {
@@ -402,6 +402,7 @@
       "റൊമാൻസ്",
       "റൊമാന്റിക്",
       "റൊമാൻസ്",
+      "ലീഗൽ ഡ്രാമ",
       "വാർ",
       "ഷോർട്",
       "ഷോർട് ഫിലിം ഫെസ്റ്റ്",
