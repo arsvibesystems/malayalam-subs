@@ -1,11 +1,16 @@
 {
-  "total_count": 5533,
-  "last_updated": "2026-12-17T04:16:51.385642+00:00",
+  "total_count": 5534,
+  "last_updated": "2026-12-17T12:35:08.340628+00:00",
   "per_source": {
     "msone": {
-      "total": 3731,
-      "movies": 3367,
+      "total": 3732,
+      "movies": 3368,
       "series": 364
+    },
+    "teamgoat": {
+      "total": 535,
+      "movies": 486,
+      "series": 49
     },
     "ddmlsub": {
       "total": 383,
@@ -16,11 +21,6 @@
       "total": 884,
       "movies": 845,
       "series": 39
-    },
-    "teamgoat": {
-      "total": 535,
-      "movies": 486,
-      "series": 49
     }
   },
   "filters": {
@@ -635,6 +635,7 @@
       "ആദർശ് സന്തോഷ്‌",
       "ആധിദേവ്",
       "ആനന്ദു രാജന",
+      "ആനന്ദ് വിജയകുമാർ",
       "ആന്റണി മൈക്കിൾ",
       "ആമി അറക്കൽ",
       "ആര്യ നക്ഷത്രക്",
