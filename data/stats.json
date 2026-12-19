@@ -1,26 +1,26 @@
 {
-  "total_count": 5537,
-  "last_updated": "2026-12-19T03:27:27.748934+00:00",
+  "total_count": 5539,
+  "last_updated": "2026-12-19T11:45:25.653746+00:00",
   "per_source": {
-    "ddmlsub": {
-      "total": 383,
-      "movies": 312,
-      "series": 71
-    },
     "teamgoat": {
       "total": 535,
       "movies": 486,
       "series": 49
     },
-    "msone": {
-      "total": 3733,
-      "movies": 3369,
-      "series": 364
+    "ddmlsub": {
+      "total": 383,
+      "movies": 312,
+      "series": 71
     },
     "moviemirror": {
-      "total": 886,
-      "movies": 847,
+      "total": 887,
+      "movies": 848,
       "series": 39
+    },
+    "msone": {
+      "total": 3734,
+      "movies": 3370,
+      "series": 364
     }
   },
   "filters": {
@@ -386,6 +386,7 @@
       "പ്രിസൺ ഡ്രാമ",
       "ഫ",
       "ഫാന്റസി",
+      "ഫാന്റസി എപിക്",
       "ഫിക്ഷൻ",
       "ഫിലിം നോയർ",
       "ഫീൽ",
