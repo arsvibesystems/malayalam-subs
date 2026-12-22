@@ -1,6 +1,6 @@
 {
   "total_count": 5542,
-  "last_updated": "2026-12-22T00:28:54.955287+00:00",
+  "last_updated": "2026-12-22T04:51:28.031101+00:00",
   "per_source": {
     "moviemirror": {
       "total": 889,
@@ -12,15 +12,15 @@
       "movies": 312,
       "series": 71
     },
-    "teamgoat": {
-      "total": 535,
-      "movies": 486,
-      "series": 49
-    },
     "msone": {
       "total": 3735,
       "movies": 3371,
       "series": 364
+    },
+    "teamgoat": {
+      "total": 535,
+      "movies": 486,
+      "series": 49
     }
   },
   "filters": {
