@@ -60,7 +60,13 @@ CATALOG_SPECS: List[Tuple[str, str, str, str, int, Optional[str]]] = [
     (GOAT_MM_ADDON_BASE, "movie", "mm-latest", "moviemirror", 24, None),
     (GOAT_MM_ADDON_BASE, "movie", "mm-movies", "moviemirror", 24, None),
     (GOAT_MM_ADDON_BASE, "series", "mm-series", "moviemirror", 24, None),
+    (GOAT_MM_ADDON_BASE, "movie", "msub-latest", "malayalamsub", 24, None),
+    (GOAT_MM_ADDON_BASE, "movie", "msub-movies", "malayalamsub", 24, None),
+    (GOAT_MM_ADDON_BASE, "series", "msub-series", "malayalamsub", 24, None),
 ]
+
+# Human-translated primary sources always take priority over AI-translated malayalamsub.
+HUMAN_SOURCES = {"msone", "teamgoat", "moviemirror"}
 
 MALAYALAM_LANG_MAP = {
     "ഇംഗ്ലീഷ്": "English",
@@ -180,14 +186,19 @@ def parse_addon_description(raw_desc: str, source_site: str) -> Tuple[str, str, 
             if (
                 (source_site == "teamgoat" and "malayalamsubtitles.in" in line)
                 or (source_site == "moviemirror" and "moviemirrorsubtitles.com" in line)
+                or (source_site == "malayalamsub" and "malayalamsub.com" in line)
             ):
                 source_url = line
                 continue
         if line.startswith("Malayalam subtitles from "):
-            # Format: "Malayalam subtitles from Team GOAT · ഇന്തോനേഷ്യൻ"
+            # Formats:
+            #   "Malayalam subtitles from Team GOAT · ഇന്തോനേഷ്യൻ"
+            #   "Malayalam subtitles from Malayalam Sub · English · CC BY-SA 4.0"
             if "·" in line:
-                raw_lang = line.split("·", 1)[1].strip()
-                language = MALAYALAM_LANG_MAP.get(raw_lang, raw_lang)
+                parts = [p.strip() for p in line.split("·")]
+                if len(parts) >= 2 and parts[1]:
+                    raw_lang = parts[1]
+                    language = MALAYALAM_LANG_MAP.get(raw_lang, raw_lang)
             continue
         kept_lines.append(line)
 
@@ -243,11 +254,12 @@ def fetch_catalog(
             if extra_genre_tag and extra_genre_tag not in genres:
                 genres.append(extra_genre_tag)
 
+            meta_type = str(meta.get("type") or media_type).lower()
             imdb_id = extract_imdb_id(meta_id)
             items.append(
                 {
                     "source_site": source_site,
-                    "release_type": "series" if media_type == "series" else "movie",
+                    "release_type": "series" if meta_type == "series" else "movie",
                     "imdb_id": imdb_id,
                     "raw_id": meta_id,
                     "title": (meta.get("name") or "").strip(),
@@ -530,6 +542,8 @@ def enrich_dataset(
         "genres_updated": 0,
         "years_added": 0,
         "new_added": 0,
+        "skipped_human_exists": 0,
+        "superseded_ai": 0,
     }
 
     # Build lookup indexes over existing db
@@ -537,6 +551,8 @@ def enrich_dataset(
     by_imdb: Dict[Tuple[str, str], int] = {}
     by_title_year: Dict[Tuple[str, str, str], int] = {}
     by_title_only: Dict[Tuple[str, str], List[int]] = {}
+    human_imdb_ids = set()
+    human_title_years = set()
     existing_slugs = set()
 
     for idx, item in enumerate(db):
@@ -556,13 +572,34 @@ def enrich_dataset(
         imdb_id = item.get("imdb_id") or extract_imdb_id(item.get("imdb_url"))
         if imdb_id:
             by_imdb[(site, imdb_id)] = idx
+            if site in HUMAN_SOURCES:
+                human_imdb_ids.add(imdb_id)
 
         eng = extract_english_title(item.get("title", ""))
         if eng:
             yr = str(item.get("year") or extract_year(item.get("title")) or "")
             if yr:
                 by_title_year.setdefault((site, eng, yr), idx)
+                if site in HUMAN_SOURCES:
+                    human_title_years.add((eng, yr))
             by_title_only.setdefault((site, eng), []).append(idx)
+
+    # Track human items also arriving in this addon batch so they supersede AI entries immediately
+    for entry in addon_entries:
+        if entry["source_site"] in HUMAN_SOURCES:
+            if entry["imdb_id"]:
+                human_imdb_ids.add(entry["imdb_id"])
+            eng = extract_english_title(entry["title"])
+            yr = str(entry["year"] or "")
+            if eng and yr:
+                human_title_years.add((eng, yr))
+
+    def _has_human_version(imdb_id: str, title: str, year: Any) -> bool:
+        if imdb_id and imdb_id in human_imdb_ids:
+            return True
+        eng = extract_english_title(title)
+        yr = str(year or "")
+        return bool(eng and yr and (eng, yr) in human_title_years)
 
     new_items: List[Dict[str, Any]] = []
     msone_scraper: Optional[Any] = None
@@ -637,6 +674,13 @@ def enrich_dataset(
                 item["description"] = entry["description"]
 
         elif add_new:
+            # Skip AI-translated malayalamsub entries when any human source already has this title.
+            if site == "malayalamsub" and _has_human_version(
+                entry["imdb_id"], entry["title"], entry["year"]
+            ):
+                stats["skipped_human_exists"] += 1
+                continue
+
             slug = _make_addon_slug(entry)
             if slug in existing_slugs:
                 continue
@@ -648,6 +692,8 @@ def enrich_dataset(
                 if site == "msone":
                     eng_q = extract_english_title(entry["title"]) or entry["title"]
                     source_url = f"https://malayalamsubtitles.org/?s={eng_q.replace(' ', '+')}"
+                elif site == "malayalamsub":
+                    source_url = "https://malayalamsub.com/"
                 else:
                     source_url = "https://malayalamsubtitles.in/" if site == "teamgoat" else "https://moviemirrorsubtitles.com/"
 
@@ -662,7 +708,7 @@ def enrich_dataset(
                 "imdb_rating": entry["imdb_rating"],
                 "imdb_id": entry["imdb_id"],
                 "imdb_url": imdb_url,
-                "translator": "",
+                "translator": "Mal Sub AI" if site == "malayalamsub" else "",
                 "source_site": site,
                 "source_url": source_url,
                 "download_url": source_url,
@@ -695,6 +741,18 @@ def enrich_dataset(
             item["created_at"] = ts
             item["updated_at"] = ts
         db = new_items + db
+
+    # Supersede pass: drop any existing malayalamsub entry if a human source now covers it.
+    filtered_db: List[Dict[str, Any]] = []
+    for item in db:
+        if item.get("source_site") == "malayalamsub":
+            item_imdb = item.get("imdb_id") or extract_imdb_id(item.get("imdb_url"))
+            item_year = item.get("year") or extract_year(item.get("title"))
+            if _has_human_version(item_imdb, item.get("title", ""), item_year):
+                stats["superseded_ai"] += 1
+                continue
+        filtered_db.append(item)
+    db = filtered_db
 
     return db, stats
 
@@ -741,7 +799,7 @@ def main():
     parser.add_argument(
         "--sites",
         nargs="+",
-        choices=["msone", "teamgoat", "moviemirror"],
+        choices=["msone", "teamgoat", "moviemirror", "malayalamsub"],
         help="Optional subset of sites to enrich",
     )
     parser.add_argument("--no-add-new", action="store_true", help="Only enrich existing entries without adding new ones")

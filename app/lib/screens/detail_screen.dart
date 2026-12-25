@@ -177,6 +177,8 @@ class DetailScreen extends StatelessWidget {
                             botUrl = 'https://t.me/Team_Goat_Bot';
                           } else if (subtitle.sourceSite == 'ddmlsub') {
                             botUrl = 'https://t.me/ddmlsubbot';
+                          } else if (subtitle.sourceSite == 'malayalamsub') {
+                            botUrl = 'https://t.me/malayalamsub_com';
                           }
 
                           if (botUrl.isNotEmpty) {
@@ -724,7 +726,9 @@ class DetailScreen extends StatelessWidget {
     final url = subtitle.downloadUrl.isNotEmpty ? subtitle.downloadUrl : subtitle.sourceUrl;
     final uri = Uri.parse(url);
 
-    if (subtitle.sourceSite == 'teamgoat' || subtitle.sourceSite == 'moviemirror') {
+    if (subtitle.sourceSite == 'teamgoat' ||
+        subtitle.sourceSite == 'moviemirror' ||
+        subtitle.sourceSite == 'malayalamsub') {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
         // Wait for download to initiate, then close the browser automatically

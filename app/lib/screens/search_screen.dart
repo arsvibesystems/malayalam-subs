@@ -559,6 +559,8 @@ class _SearchScreenState extends State<SearchScreen> {
         return 'MSone';
       case 'teamgoat':
         return 'Team Goat';
+      case 'malayalamsub':
+        return 'Mal Sub AI';
       default:
         return val;
     }

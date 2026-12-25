@@ -19,6 +19,7 @@ class AppTheme {
   static const Color goatBadge = Color(0xFFE53935);
   static const Color mirrorBadge = Color(0xFFFFB300);
   static const Color ddBadge = Color(0xFF0088CC);
+  static const Color malSubAiBadge = Color(0xFF9C27B0);
 
   static Color getSourceColor(String source) {
     switch (source.toLowerCase()) {
@@ -30,6 +31,8 @@ class AppTheme {
         return mirrorBadge;
       case 'ddmlsub':
         return ddBadge;
+      case 'malayalamsub':
+        return malSubAiBadge;
       default:
         return accentTeal;
     }
@@ -45,6 +48,8 @@ class AppTheme {
         return 'Movie Mirror';
       case 'ddmlsub':
         return 'DD';
+      case 'malayalamsub':
+        return 'Mal Sub AI';
       default:
         return source;
     }

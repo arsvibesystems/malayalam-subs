@@ -1,16 +1,21 @@
 {
-  "total_count": 5549,
-  "last_updated": "2026-12-25T13:20:13.115405+00:00",
+  "total_count": 5565,
+  "last_updated": "2026-12-25T16:57:05.881454+00:00",
   "per_source": {
+    "teamgoat": {
+      "total": 536,
+      "movies": 487,
+      "series": 49
+    },
     "ddmlsub": {
       "total": 383,
       "movies": 312,
       "series": 71
     },
-    "teamgoat": {
-      "total": 536,
-      "movies": 487,
-      "series": 49
+    "malayalamsub": {
+      "total": 16,
+      "movies": 12,
+      "series": 4
     },
     "moviemirror": {
       "total": 894,
@@ -265,6 +270,7 @@
       "Crime",
       "Cyberpunk",
       "DD",
+      "Dance",
       "Dark Comedy",
       "Dark Fantasy",
       "Disaster",
@@ -293,8 +299,10 @@
       "Khaleja",
       "Let_me_eat_Your_pancreas",
       "Martial Arts",
+      "Martial arts",
       "Melodrama",
       "Mini Series",
+      "Mockumentary",
       "Movies",
       "Mr",
       "Musical",
@@ -330,6 +338,7 @@
       "Survival",
       "Suspense",
       "THRILLER",
+      "Talk show",
       "The_Accidental_Detective",
       "The_Aeronauts",
       "The_Preists",
@@ -439,6 +448,7 @@
       "Finnish",
       "Linguistic team international - Malayalam team",
       "Maajith Nazar",
+      "Mal Sub AI",
       "Mubarak TN",
       "Nibin Jincy",
       "Praveen Adoor",
@@ -1265,6 +1275,7 @@
     ],
     "sources": [
       "ddmlsub",
+      "malayalamsub",
       "moviemirror",
       "msone",
       "teamgoat"

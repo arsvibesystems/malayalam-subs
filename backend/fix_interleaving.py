@@ -51,15 +51,24 @@ def fix_interleaving():
     
     now = datetime.now(timezone.utc)
     max_days = 3650
+
+    # Deterministic tie-breaker so latest releases appear in preferred source order
+    # (msone -> teamgoat -> moviemirror -> ddmlsub -> malayalamsub), then chronologically.
+    source_priority = {
+        "msone": 0,
+        "teamgoat": 1,
+        "moviemirror": 2,
+        "ddmlsub": 3,
+        "malayalamsub": 4,
+    }
     
     updates = 0
     for item in all_items:
         pct = item["_chrono_pct"]
         days_to_subtract = (pct / 100.0) * max_days
+        prio_offset = source_priority.get(item.get("source_site", ""), 5)
         
-        # Tie-breaker for items with the same percentage: MSone's release_number, or title
-        # We handle tie-breakers dynamically below using sort(), but the base timestamp is purely pct!
-        synthetic_dt = now - timedelta(days=days_to_subtract)
+        synthetic_dt = now - timedelta(days=days_to_subtract, seconds=prio_offset)
         
         synthetic_str = synthetic_dt.isoformat()
         
@@ -75,7 +84,7 @@ def fix_interleaving():
     if updates > 0:
         with open('../data/subtitles.json', 'w', encoding='utf-8') as f:
             json.dump(all_items, f, ensure_ascii=False, indent=2)
-        print(f"Successfully synthesized beautifully interleaved timestamps for all {updates} items across 4 sources!")
+        print(f"Successfully synthesized beautifully interleaved timestamps for all {updates} items across {len(sources)} sources!")
 
 if __name__ == '__main__':
     fix_interleaving()

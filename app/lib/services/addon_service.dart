@@ -48,6 +48,9 @@ class AddonSubtitleOption {
     if (sourceSite == 'moviemirror') {
       return lowerId.startsWith('moviemirror-') || lowerLang.contains('mirror');
     }
+    if (sourceSite == 'malayalamsub') {
+      return lowerId.startsWith('malayalamsub-') || lowerLang.contains('malayalam sub');
+    }
     return true;
   }
 }
@@ -63,6 +66,7 @@ class AddonService {
         return msoneBaseUrl;
       case 'teamgoat':
       case 'moviemirror':
+      case 'malayalamsub':
         return goatMmBaseUrl;
       default:
         return null;
