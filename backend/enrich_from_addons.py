@@ -47,6 +47,7 @@ logger = logging.getLogger("addon_enricher")
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 MSONE_ADDON_BASE = "https://addon.malayalamsubtitles.org"
 GOAT_MM_ADDON_BASE = "https://malayalam-subs.onrender.com"
+MALAYALAMSUB_CATALOG_JS = "https://malayalamsub.com/assets/catalog.js"
 
 # Catalog definitions: (base_url, type, catalog_id, source_site, page_size, extra_genre_tag)
 CATALOG_SPECS: List[Tuple[str, str, str, str, int, Optional[str]]] = [
@@ -119,6 +120,46 @@ def fetch_json(url: str, timeout: int = 25, retries: int = 2) -> Optional[Dict[s
             else:
                 logger.warning("Failed to fetch %s: %s", url, exc)
     return None
+
+
+def fetch_malayalamsub_dates(timeout: int = 20) -> Dict[str, str]:
+    """
+    Fetch real subtitle added dates ('a': 'YYYY-MM-DD') from malayalamsub.com/assets/catalog.js.
+    Returns a mapping of slug -> YYYY-MM-DD. Returns {} gracefully on any error.
+    """
+    try:
+        req = Request(
+            MALAYALAMSUB_CATALOG_JS,
+            headers={"User-Agent": "MalayalamSubsEnricher/1.0"},
+        )
+        with urlopen(req, timeout=timeout) as resp:
+            js = resp.read().decode("utf-8", errors="replace")
+        match = re.search(r"window\.MS_CATALOG\s*=\s*(\[.*\]);", js, re.S)
+        if not match:
+            logger.warning("Could not locate MS_CATALOG in malayalamsub catalog.js")
+            return {}
+        catalog = json.loads(match.group(1))
+        dates: Dict[str, str] = {}
+        for item in catalog:
+            slug = (item.get("s") or "").strip()
+            added = (item.get("a") or "").strip()
+            if slug and re.match(r"^\d{4}-\d{2}-\d{2}$", added):
+                dates[slug] = added
+        logger.info("Loaded %d real added dates from malayalamsub.com catalog.js", len(dates))
+        return dates
+    except Exception as exc:
+        logger.warning("Could not fetch malayalamsub.com dates: %s", exc)
+        return {}
+
+
+def _extract_malayalamsub_slug(source_url: str) -> str:
+    """Extract the /sub/<slug> identifier from a malayalamsub.com URL."""
+    if not source_url or "malayalamsub.com" not in source_url:
+        return ""
+    parts = [p for p in urlparse(source_url).path.strip("/").split("/") if p]
+    if len(parts) >= 2 and parts[0] == "sub":
+        return parts[1]
+    return parts[-1] if parts else ""
 
 
 def extract_imdb_id(value: Optional[str]) -> str:
@@ -601,6 +642,15 @@ def enrich_dataset(
         yr = str(year or "")
         return bool(eng and yr and (eng, yr) in human_title_years)
 
+    # Fetch real subtitle added dates for malayalamsub.com (1 lightweight request).
+    has_msub = any(e["source_site"] == "malayalamsub" for e in addon_entries)
+    msub_dates = fetch_malayalamsub_dates() if has_msub else {}
+    for entry in addon_entries:
+        if entry["source_site"] == "malayalamsub":
+            slug = _extract_malayalamsub_slug(entry.get("source_url", ""))
+            if slug and slug in msub_dates:
+                entry["published_date"] = msub_dates[slug]
+
     new_items: List[Dict[str, Any]] = []
     msone_scraper: Optional[Any] = None
 
@@ -673,6 +723,10 @@ def enrich_dataset(
             if not item.get("description") and entry["description"]:
                 item["description"] = entry["description"]
 
+            # Real subtitle published date for malayalamsub.com
+            if site == "malayalamsub" and entry.get("published_date"):
+                item["published_date"] = entry["published_date"]
+
         elif add_new:
             # Skip AI-translated malayalamsub entries when any human source already has this title.
             if site == "malayalamsub" and _has_human_version(
@@ -720,6 +774,8 @@ def enrich_dataset(
                 "created_at": "",
                 "updated_at": "",
             }
+            if site == "malayalamsub" and entry.get("published_date"):
+                new_item["published_date"] = entry["published_date"]
             if site == "msone" and "/?s=" in source_url:
                 if msone_scraper is None:
                     msone_scraper = _get_msone_scraper()

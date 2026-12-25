@@ -30,25 +30,30 @@ def fix_interleaving():
                 ),
                 reverse=True,
             )
+        elif site == "malayalamsub":
+            items.sort(
+                key=lambda x: (x.get("published_date", ""), x.get("created_at", "")),
+                reverse=True,
+            )
         else:
             items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
 
-    # Calculate _chrono_pct for each item to interleave them perfectly!
+    # Calculate _chrono_pct for non-malayalamsub sources to interleave them across 10 years.
+    # For malayalamsub, use real published_date (YYYY-MM-DD) so a small new source isn't
+    # artificially stretched across 10 years.
     all_items = []
     for site, items in sources.items():
-        if not items: continue
+        if not items:
+            continue
         limit = 100.0
         for i, item in enumerate(items):
-            # 0.0 is newest, 100.0 is oldest
-            pct = (i / max(1, len(items) - 1)) * limit
-            item["_chrono_pct"] = pct
+            if site == "malayalamsub":
+                item["_msub_idx"] = i
+            else:
+                pct = (i / max(1, len(items) - 1)) * limit
+                item["_chrono_pct"] = pct
             all_items.append(item)
 
-    # Synthesize timestamps based purely on _chrono_pct
-    # We will spread all subtitles over a 10-year (3650 days) window starting from today.
-    # pct=0.0 -> today
-    # pct=100.0 -> 10 years ago
-    
     now = datetime.now(timezone.utc)
     max_days = 3650
 
@@ -64,18 +69,40 @@ def fix_interleaving():
     
     updates = 0
     for item in all_items:
-        pct = item["_chrono_pct"]
-        days_to_subtract = (pct / 100.0) * max_days
-        prio_offset = source_priority.get(item.get("source_site", ""), 5)
-        
-        synthetic_dt = now - timedelta(days=days_to_subtract, seconds=prio_offset)
+        site = item.get("source_site", "")
+        prio_offset = source_priority.get(site, 5)
+
+        if site == "malayalamsub":
+            idx = item.pop("_msub_idx", 0)
+            pub = (item.get("published_date") or "").strip()
+            synthetic_dt = None
+            if pub:
+                try:
+                    parsed = datetime.strptime(pub, "%Y-%m-%d").replace(
+                        hour=12, minute=0, second=0, tzinfo=timezone.utc
+                    )
+                    # Keep same-day/future dates just behind msone/teamgoat/moviemirror/ddmlsub
+                    cap = now - timedelta(seconds=prio_offset + idx)
+                    if parsed > cap:
+                        parsed = cap
+                    else:
+                        parsed = parsed - timedelta(seconds=prio_offset + idx)
+                    synthetic_dt = parsed
+                except ValueError:
+                    synthetic_dt = None
+            if synthetic_dt is None:
+                # Fallback compact recency window (3 days apart) if no published_date
+                synthetic_dt = now - timedelta(days=idx * 3, seconds=prio_offset)
+        else:
+            pct = item.pop("_chrono_pct", 0.0)
+            days_to_subtract = (pct / 100.0) * max_days
+            synthetic_dt = now - timedelta(days=days_to_subtract, seconds=prio_offset)
         
         synthetic_str = synthetic_dt.isoformat()
         
         # Overwrite both created_at and updated_at so the app sorts it perfectly regardless of app version!
         item["created_at"] = synthetic_str
         item["updated_at"] = synthetic_str
-        del item["_chrono_pct"]
         updates += 1
 
     # Sort the final database by updated_at descending
