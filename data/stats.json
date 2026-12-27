@@ -1,11 +1,11 @@
 {
-  "total_count": 5573,
-  "last_updated": "2026-12-27T12:50:06.248673+00:00",
+  "total_count": 5574,
+  "last_updated": "2026-12-27T22:13:51.842857+00:00",
   "per_source": {
     "malayalamsub": {
-      "total": 21,
+      "total": 22,
       "movies": 15,
-      "series": 6
+      "series": 7
     },
     "teamgoat": {
       "total": 536,
