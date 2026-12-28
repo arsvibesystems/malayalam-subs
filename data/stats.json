@@ -1,31 +1,31 @@
 {
   "total_count": 5574,
-  "last_updated": "2026-12-27T22:13:51.842857+00:00",
+  "last_updated": "2026-12-28T04:13:35.336478+00:00",
   "per_source": {
     "malayalamsub": {
       "total": 22,
       "movies": 15,
       "series": 7
     },
-    "teamgoat": {
-      "total": 536,
-      "movies": 487,
-      "series": 49
+    "msone": {
+      "total": 3736,
+      "movies": 3372,
+      "series": 364
     },
     "ddmlsub": {
       "total": 383,
       "movies": 312,
       "series": 71
     },
-    "msone": {
-      "total": 3736,
-      "movies": 3372,
-      "series": 364
-    },
     "moviemirror": {
       "total": 897,
       "movies": 858,
       "series": 39
+    },
+    "teamgoat": {
+      "total": 536,
+      "movies": 487,
+      "series": 49
     }
   },
   "filters": {
