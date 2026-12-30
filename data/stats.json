@@ -1,31 +1,31 @@
 {
-  "total_count": 5589,
-  "last_updated": "2026-12-30T13:52:21.660822+00:00",
+  "total_count": 5592,
+  "last_updated": "2026-12-30T23:36:39.749084+00:00",
   "per_source": {
-    "ddmlsub": {
-      "total": 383,
-      "movies": 312,
-      "series": 71
+    "moviemirror": {
+      "total": 900,
+      "movies": 861,
+      "series": 39
     },
     "teamgoat": {
       "total": 537,
       "movies": 488,
       "series": 49
     },
+    "ddmlsub": {
+      "total": 383,
+      "movies": 312,
+      "series": 71
+    },
+    "malayalamsub": {
+      "total": 32,
+      "movies": 19,
+      "series": 13
+    },
     "msone": {
       "total": 3740,
       "movies": 3376,
       "series": 364
-    },
-    "malayalamsub": {
-      "total": 30,
-      "movies": 18,
-      "series": 12
-    },
-    "moviemirror": {
-      "total": 899,
-      "movies": 860,
-      "series": 39
     }
   },
   "filters": {
@@ -643,6 +643,7 @@
       "ആദർശ് അച്ചു",
       "ആദർശ് ബി പ്രദീപ്",
       "ആദർശ് ബി പ്രദീപ്, ജിനറ്റ് തോമസ്",
+      "ആദർശ് ബി പ്രദീപ്‌",
       "ആദർശ് രമേശൻ",
       "ആദർശ് സന്തോഷ്‌",
       "ആധിദേവ്",
