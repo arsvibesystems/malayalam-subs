@@ -1,26 +1,26 @@
 {
-  "total_count": 5588,
-  "last_updated": "2026-12-30T04:29:56.006002+00:00",
+  "total_count": 5589,
+  "last_updated": "2026-12-30T13:52:21.660822+00:00",
   "per_source": {
     "ddmlsub": {
       "total": 383,
       "movies": 312,
       "series": 71
     },
-    "malayalamsub": {
-      "total": 30,
-      "movies": 18,
-      "series": 12
-    },
-    "msone": {
-      "total": 3739,
-      "movies": 3375,
-      "series": 364
-    },
     "teamgoat": {
       "total": 537,
       "movies": 488,
       "series": 49
+    },
+    "msone": {
+      "total": 3740,
+      "movies": 3376,
+      "series": 364
+    },
+    "malayalamsub": {
+      "total": 30,
+      "movies": 18,
+      "series": 12
     },
     "moviemirror": {
       "total": 899,
@@ -437,6 +437,7 @@
     "translators": [
       ", ഫസീഹ് അബുബക്കർ, നിതിൻ വി ജി, ഷജീഫ് സലാം, മിഥുൻ സുരേന്ദ്രൻ, ലിജോ എം.ജെ , ദ്രുതഗർഷ്യവ കേശവ്, അഖിൽ ഷാജി, മുഹമ്മദ്‌ സൽമാൻ റഫീഖ് പി, മൂസാ കലിം",
       "Aashkar Hyder",
+      "Anand Vijayakumar",
       "Aravind Kumar",
       "Arun BS",
       "Asif Asi",
