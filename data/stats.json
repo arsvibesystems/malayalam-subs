@@ -1,31 +1,31 @@
 {
   "total_count": 5595,
-  "last_updated": "2026-12-31T13:50:02.194439+00:00",
+  "last_updated": "2026-12-31T23:29:48.830080+00:00",
   "per_source": {
-    "msone": {
-      "total": 3742,
-      "movies": 3378,
-      "series": 364
+    "moviemirror": {
+      "total": 901,
+      "movies": 862,
+      "series": 39
+    },
+    "ddmlsub": {
+      "total": 383,
+      "movies": 312,
+      "series": 71
     },
     "teamgoat": {
       "total": 537,
       "movies": 488,
       "series": 49
     },
-    "moviemirror": {
-      "total": 901,
-      "movies": 862,
-      "series": 39
-    },
     "malayalamsub": {
       "total": 32,
       "movies": 19,
       "series": 13
     },
-    "ddmlsub": {
-      "total": 383,
-      "movies": 312,
-      "series": 71
+    "msone": {
+      "total": 3742,
+      "movies": 3378,
+      "series": 364
     }
   },
   "filters": {
@@ -154,6 +154,7 @@
       "ജെയിംസ് ബോണ്ട് സീരീസിലെ",
       "ജോർജിയൻ",
       "ജർമ്മൻ",
+      "ജർമൻ",
       "ടാഗലോഗ്",
       "ടാഗ്ലോഗ്",
       "ടാന",
